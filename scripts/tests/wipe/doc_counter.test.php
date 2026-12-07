@@ -79,7 +79,12 @@ check('inventory report INV-20261102-001', ($a = $save('inventory', '2026-11-02'
 check('recycling sale REC-202611-001', ($a = $save('recycling', '2026-11-02')) === 'REC-202611-001', $a);
 check('recycling sale the next DAY continues: REC-202611-002 (it used to restart at 001 daily)',
       ($a = $save('recycling', '2026-11-03')) === 'REC-202611-002', $a);
-check('today when no date is given', ($a = $save('quote')) === 'DEV-' . date('ym') . '-' . (date('ym') === '2611' ? '0002' : '0001'), $a);
+// The default counter restarts each YEAR (doc_sequence_reset = yearly), and a quote was already saved
+// for 2026 above (DEV-2611-0001). So a quote numbered "today" is the second of the year anywhere in
+// 2026 — December included — and the first again from January 2027. Keying this on the month ('2611')
+// made the suite fail on 1 December 2026, when nothing in the code had changed.
+check('today when no date is given',
+      ($a = $save('quote')) === 'DEV-' . date('ym') . '-' . (date('Y') === '2026' ? '0002' : '0001'), $a);
 
 section('the counter restarts as Préférences say');
 check('yearly (default): December continues November', ($a = $save('invoice', '2026-12-31')) === 'FAC-2612-0003', $a);
