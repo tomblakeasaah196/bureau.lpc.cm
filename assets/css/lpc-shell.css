@@ -2439,7 +2439,14 @@ html[data-lpc-reduce-motion="1"] .lpc-toast--leave { animation: none; }
 /* ---- the popup ---------------------------------------------------------- */
 .lpc-pp__pop {
     position: fixed;
-    z-index: 1200;
+    /* The popup is appended to <body>, so it competes with the modals in the
+       root stacking context. It was 1200, which cleared the old z-50/60 CRM
+       modal but sat UNDER the Gestion des Achats and Ventes modals
+       (#poModal, #orderModal: 9000): the list opened, was filled, and was
+       painted behind the dialog — an apparently empty picker.
+       9400 = above every modal that hosts a picker (9000), below the confirm
+       dialogs (9500), the command palette (9998) and the toast stack (9999). */
+    z-index: 9400;
     display: flex;
     flex-direction: column;
     background: var(--lpc-surface);
